@@ -44,7 +44,7 @@ void KFDDBGTest::TearDown() {
     ROUTINE_START
 
     /* Reset the user trap handler */
-    hsaKmtSetTrapHandler(m_NodeInfo.HsaDefaultGPUNode(), 0, 0, 0, 0);
+    HSAKMT_CALL(hsaKmtSetTrapHandler, m_hsakmt_current_ctx, m_NodeInfo.HsaDefaultGPUNode(), 0, 0, 0, 0);
 
     KFDBaseComponentTest::TearDown();
 
@@ -70,7 +70,7 @@ TEST_F(KFDDBGTest, AttachToSpawnedProcess) {
     TEST_START(TESTPROFILE_RUNALL)
     if (m_FamilyId >= FAMILY_AI) {
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -163,7 +163,7 @@ TEST_F(KFDDBGTest, AttachToRunningProcess) {
     TEST_START(TESTPROFILE_RUNALL)
     if (m_FamilyId >= FAMILY_AI) {
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -245,7 +245,7 @@ TEST_F(KFDDBGTest, HitTrapEvent) {
     if (m_FamilyId >= FAMILY_AI) {
         int defaultGPUNode = m_NodeInfo.HsaDefaultGPUNode();
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -259,7 +259,7 @@ TEST_F(KFDDBGTest, HitTrapEvent) {
         HsaMemoryBuffer trap(PAGE_SIZE*2, defaultGPUNode, true, false, true);
         HsaMemoryBuffer tmaBuf(PAGE_SIZE, defaultGPUNode, false, false, false);
 
-        ASSERT_SUCCESS(hsaKmtSetTrapHandler(defaultGPUNode,
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtSetTrapHandler, m_hsakmt_current_ctx, defaultGPUNode,
                                             trap.As<void *>(),
                                             0x1000,
                                             tmaBuf.As<void*>(),
@@ -270,7 +270,7 @@ TEST_F(KFDDBGTest, HitTrapEvent) {
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(TrapHandlerIsa, trap.As<char*>()));
 
         uint32_t rDebug;
-        ASSERT_SUCCESS(hsaKmtRuntimeEnable(&rDebug, true));
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtRuntimeEnable, m_hsakmt_current_ctx, &rDebug, true));
 
         BaseDebug *debug = new BaseDebug();
         struct kfd_runtime_info r_info;
@@ -306,7 +306,7 @@ TEST_F(KFDDBGTest, HitTrapEvent) {
         ASSERT_NE(trapStatus[0], 0);
 
         debug->Detach();
-        hsaKmtRuntimeDisable();
+        HSAKMT_CALL(hsaKmtRuntimeDisable, m_hsakmt_current_ctx);
 
         delete dispatch;
     } else {
@@ -323,7 +323,7 @@ TEST_F(KFDDBGTest, HitTrapOnWaveStartEndEvent) {
     if (m_FamilyId >= FAMILY_AI) {
         int defaultGPUNode = m_NodeInfo.HsaDefaultGPUNode();
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -335,7 +335,7 @@ TEST_F(KFDDBGTest, HitTrapOnWaveStartEndEvent) {
         HsaMemoryBuffer trap(PAGE_SIZE*2, defaultGPUNode, true, false, true);
         HsaMemoryBuffer tmaBuf(PAGE_SIZE, defaultGPUNode, false, false, false);
 
-        ASSERT_SUCCESS(hsaKmtSetTrapHandler(defaultGPUNode,
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtSetTrapHandler, m_hsakmt_current_ctx, defaultGPUNode,
                                             trap.As<void *>(),
                                             0x1000,
                                             tmaBuf.As<void*>(),
@@ -346,7 +346,7 @@ TEST_F(KFDDBGTest, HitTrapOnWaveStartEndEvent) {
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(TrapHandlerIsa, trap.As<char*>()));
 
         uint32_t rDebug;
-        ASSERT_SUCCESS(hsaKmtRuntimeEnable(&rDebug, true));
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtRuntimeEnable, m_hsakmt_current_ctx, &rDebug, true));
 
         BaseDebug *debug = new BaseDebug();
         struct kfd_runtime_info r_info;
@@ -367,7 +367,7 @@ TEST_F(KFDDBGTest, HitTrapOnWaveStartEndEvent) {
             if (!!!(supportedMask & enableMask)) {
                 EXPECT_SUCCESS(queue.Destroy());
                 debug->Detach();
-                hsaKmtRuntimeDisable();
+                HSAKMT_CALL(hsaKmtRuntimeDisable, m_hsakmt_current_ctx);
                 LOG() << "Skipping test: Trap on start/end override not supported." << std::endl;
                 goto exit;
             }
@@ -398,7 +398,7 @@ TEST_F(KFDDBGTest, HitTrapOnWaveStartEndEvent) {
         EXPECT_SUCCESS(queue.Destroy());
 
         debug->Detach();
-        hsaKmtRuntimeDisable();
+        HSAKMT_CALL(hsaKmtRuntimeDisable, m_hsakmt_current_ctx);
     } else {
         LOG() << "Skipping test: Test not supported on family ID 0x"
               << m_FamilyId << "." << std::endl;
@@ -413,7 +413,7 @@ TEST_F(KFDDBGTest, SuspendQueues) {
     if (m_FamilyId >= FAMILY_AI) {
         int defaultGPUNode = m_NodeInfo.HsaDefaultGPUNode();
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -427,7 +427,7 @@ TEST_F(KFDDBGTest, SuspendQueues) {
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(JumpToTrapIsa, isaBuf.As<char*>()));
 
         uint32_t rDebug;
-        ASSERT_SUCCESS(hsaKmtRuntimeEnable(&rDebug, true));
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtRuntimeEnable, m_hsakmt_current_ctx, &rDebug, true));
 
         BaseDebug *debug = new BaseDebug();
         struct kfd_runtime_info r_info;
@@ -478,7 +478,7 @@ TEST_F(KFDDBGTest, SuspendQueues) {
         EXPECT_SUCCESS(queue.Destroy());
 
         debug->Detach();
-        hsaKmtRuntimeDisable();
+        HSAKMT_CALL(hsaKmtRuntimeDisable, m_hsakmt_current_ctx);
 
         delete dispatch;
     } else {
@@ -498,7 +498,7 @@ TEST_F(KFDDBGTest, HitMemoryViolation) {
 
         ASSERT_GE(defaultGPUNode, 0) << "failed to get default GPU Node";
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
@@ -626,14 +626,14 @@ TEST_F(KFDDBGTest, HitAddressWatch) {
     if (m_FamilyId >= FAMILY_VI) {
         int defaultGPUNode = m_NodeInfo.HsaDefaultGPUNode();
 
-        if (hsaKmtCheckRuntimeDebugSupport()) {
+        if (HSAKMT_CALL(hsaKmtCheckRuntimeDebugSupport, g_baseTest->m_hsakmt_current_ctx)) {
             LOG() << "Skip test as debug API not supported";
             goto exit;
         }
 
         ASSERT_GE(defaultGPUNode, 0) << "failed to get default GPU Node";
         HsaNodeProperties nodeProps;
-        ASSERT_SUCCESS(hsaKmtGetNodeProperties(defaultGPUNode, &nodeProps));
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtGetNodeProperties, m_hsakmt_current_ctx, defaultGPUNode, &nodeProps));
 
         HsaMemoryBuffer readerBuf(PAGE_SIZE, defaultGPUNode, true, false, true);
         HsaMemoryBuffer writerBuf(PAGE_SIZE, defaultGPUNode, true, false, true);
@@ -643,14 +643,14 @@ TEST_F(KFDDBGTest, HitAddressWatch) {
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(WatchReadIsa, readerBuf.As<char*>()));
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(WatchWriteIsa, writerBuf.As<char*>()));
         ASSERT_SUCCESS(m_pAsm->RunAssembleBuf(TrapHandlerIsa, trap.As<char*>()));
-        ASSERT_SUCCESS(hsaKmtSetTrapHandler(defaultGPUNode,
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtSetTrapHandler, m_hsakmt_current_ctx, defaultGPUNode,
                                             trap.As<void *>(),
                                             0x1000,
                                             tmaBuf.As<void*>(),
                                             0x1000));
 
         uint32_t rDebug;
-        ASSERT_SUCCESS(hsaKmtRuntimeEnable(&rDebug, true));
+        ASSERT_SUCCESS(HSAKMT_CALL(hsaKmtRuntimeEnable, m_hsakmt_current_ctx, &rDebug, true));
 
         struct kfd_runtime_info r_info;
         memset(&r_info, 0, sizeof(struct kfd_runtime_info));
@@ -738,7 +738,7 @@ TEST_F(KFDDBGTest, HitAddressWatch) {
 
         ASSERT_SUCCESS(queue.Destroy());
         debug->Detach();
-        hsaKmtRuntimeDisable();
+        HSAKMT_CALL(hsaKmtRuntimeDisable, m_hsakmt_current_ctx);
     } else {
         LOG() << "Skipping test: Test not supported on family ID 0x"
               << m_FamilyId << "." << std::endl;
