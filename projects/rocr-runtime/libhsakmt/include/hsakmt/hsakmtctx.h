@@ -537,6 +537,20 @@ hsaKmtRegisterMemoryWithFlagsCtx(
     );
 
 /**
+  Register with KFD memory ranges with memory attributes
+ */
+
+HSAKMT_STATUS
+HSAKMTAPI
+hsaKmtRegisterRangesWithFlagsCtx(
+    HsaKFDContext *ctx,
+    void *MemoryAddress,
+    HSAuint64 MemorySizeInBytes,
+    HsaMemoryRange *MemoryRanges,
+    HSAuint64 RangesCount,
+    HsaMemFlags MemFlags);
+
+/**
   Registers with KFD a graphics buffer and returns graphics metadata
 */
 

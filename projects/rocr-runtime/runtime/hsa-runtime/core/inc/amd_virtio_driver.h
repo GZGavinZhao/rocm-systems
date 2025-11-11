@@ -106,6 +106,8 @@ class KfdVirtioDriver final : public core::Driver {
   hsa_status_t Map(core::ShareableHandle handle, void* mem, size_t offset, size_t size,
                    hsa_access_permission_t perms) override;
   hsa_status_t Unmap(core::ShareableHandle handle, void* mem, size_t offset, size_t size) override;
+  hsa_status_t GetShareableHandle(void* va, void* mem, size_t size,
+                                  core::ShareableHandle* handle) override;
   hsa_status_t ReleaseShareableHandle(core::ShareableHandle& handle) override;
   hsa_status_t GetTileConfig(uint32_t node_id, HsaGpuTileConfig* config) const;
   hsa_status_t SPMAcquire(uint32_t node_id) const override;

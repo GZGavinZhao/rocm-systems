@@ -466,6 +466,11 @@ hsa_status_t KfdVirtioDriver::Unmap(core::ShareableHandle handle, void* mem, siz
   return HSA_STATUS_ERROR;
 }
 
+hsa_status_t KfdVirtioDriver::GetShareableHandle(void* va, void* mem, size_t size,
+                                                 core::ShareableHandle* handle) {
+  return HSA_STATUS_ERROR;
+}
+
 hsa_status_t KfdVirtioDriver::ReleaseShareableHandle(core::ShareableHandle& handle) {
   return HSA_STATUS_ERROR;
 }

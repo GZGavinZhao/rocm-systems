@@ -37,3 +37,4 @@ int hsakmt_page_shift;
 
 /* zfb is mainly used during emulation */
 int hsakmt_zfb_support;
+bool hsakmt_allow_mapped_userptr;
