@@ -1757,9 +1757,10 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                 }
 
                 {
+                    auto track_name = JOIN("", "GPU Scratch Memory [", device_id, "]");
                     cache_category<category::rocm_scratch_memory>();
                     cache_add_thread_info(record->thread_id);
-                    // cache_add_track(track_name.c_str(), record->thread_id);
+                    cache_add_track(track_name.c_str(), record->thread_id);
                     cache_scratch_memory(record, _stream_id);
                 }
 
@@ -1783,16 +1784,15 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                     using counter_track = perfetto_counter_track<
                         rocprofiler_buffer_tracing_scratch_memory_record_t>;
 
-                    auto track_name = [&](const char* _v) {
-                        return JOIN("", "GPU Scratch Memory [", device_id, "] (S) ", _v);
-                    };
+                    auto track_name =  JOIN("", "GPU Scratch Memory [",
+                                            device_id, "] (S) Alloc");
 
                     if(!counter_track::exists(device_id))
                     {
-                        counter_track::emplace(device_id, track_name("Alloc"), "bytes");
+                        counter_track::emplace(device_id, track_name, "bytes");
                     }
 
-                    if (record->allocation_size > 0)
+                    if (record->operation == ROCPROFILER_SCRATCH_MEMORY_ALLOC)
                     {
                         TRACE_COUNTER("rocm_scratch_memory",
                             counter_track::at(device_id, 0),
@@ -1812,16 +1812,20 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
 
                     if(_group_by_queue)
                     {
+                        auto track_name = [&]() {
+                            return JOIN("", "GPU Scratch Memory [",
+                                        device_id, "] (S) Events");
+                        };
                         const auto _track = tracing::get_perfetto_track(
-                            category::rocm_scratch_memory{}, track_name, "Events");
+                            category::rocm_scratch_memory{}, track_name);
 
-                        tracing::push_perfetto(category::rocm_scratch_memory{}, _name.data(),
-                                               _track, _beg_ns,
+                        tracing::push_perfetto(category::rocm_scratch_memory{},
+                                               _name.data(), _track, _beg_ns,
                                                ::perfetto::Flow::ProcessScoped(_corr_id),
                                                add_perfetto_annotations);
 
-                        tracing::pop_perfetto(category::rocm_scratch_memory{}, "", _track,
-                                              _end_ns);
+                        tracing::pop_perfetto(category::rocm_scratch_memory{},
+                                              "", _track, _end_ns);
                     }
                     else
                     {
