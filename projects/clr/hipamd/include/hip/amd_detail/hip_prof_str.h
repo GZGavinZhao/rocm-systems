@@ -2559,14 +2559,14 @@ typedef struct hip_api_data_s {
       hipGraphicsResource** resource;
       hipGraphicsResource* resource__val;
       GLuint buffer;
-      unsigned int flags;
+      unsigned int gl_flags;
     } hipGraphicsGLRegisterBuffer;
     struct {
       hipGraphicsResource** resource;
       hipGraphicsResource* resource__val;
       GLuint image;
       GLenum target;
-      unsigned int flags;
+      unsigned int gl_flags;
     } hipGraphicsGLRegisterImage;
     struct {
       int count;
@@ -5219,18 +5219,18 @@ typedef struct hip_api_data_s {
   cb_data.args.hipGraphUpload.graphExec = (hipGraphExec_t)graphExec; \
   cb_data.args.hipGraphUpload.stream = (hipStream_t)stream; \
 };
-// hipGraphicsGLRegisterBuffer[('hipGraphicsResource**', 'resource'), ('GLuint', 'buffer'), ('unsigned int', 'flags')]
+// hipGraphicsGLRegisterBuffer[('hipGraphicsResource**', 'resource'), ('GLuint', 'buffer'), ('unsigned int', 'gl_flags')]
 #define INIT_hipGraphicsGLRegisterBuffer_CB_ARGS_DATA(cb_data) { \
   cb_data.args.hipGraphicsGLRegisterBuffer.resource = (hipGraphicsResource**)resource; \
   cb_data.args.hipGraphicsGLRegisterBuffer.buffer = (GLuint)buffer; \
-  cb_data.args.hipGraphicsGLRegisterBuffer.flags = (unsigned int)flags; \
+  cb_data.args.hipGraphicsGLRegisterBuffer.gl_flags = (unsigned int)gl_flags; \
 };
-// hipGraphicsGLRegisterImage[('hipGraphicsResource**', 'resource'), ('GLuint', 'image'), ('GLenum', 'target'), ('unsigned int', 'flags')]
+// hipGraphicsGLRegisterImage[('hipGraphicsResource**', 'resource'), ('GLuint', 'image'), ('GLenum', 'target'), ('unsigned int', 'gl_flags')]
 #define INIT_hipGraphicsGLRegisterImage_CB_ARGS_DATA(cb_data) { \
   cb_data.args.hipGraphicsGLRegisterImage.resource = (hipGraphicsResource**)resource; \
   cb_data.args.hipGraphicsGLRegisterImage.image = (GLuint)image; \
   cb_data.args.hipGraphicsGLRegisterImage.target = (GLenum)target; \
-  cb_data.args.hipGraphicsGLRegisterImage.flags = (unsigned int)flags; \
+  cb_data.args.hipGraphicsGLRegisterImage.gl_flags = (unsigned int)gl_flags; \
 };
 // hipGraphicsMapResources[('int', 'count'), ('hipGraphicsResource_t*', 'resources'), ('hipStream_t', 'stream')]
 #define INIT_hipGraphicsMapResources_CB_ARGS_DATA(cb_data) { \
@@ -7618,11 +7618,11 @@ static inline void hipApiArgsInit(hip_api_id_t id, hip_api_data_t* data) {
 // hipGraphUpload[('hipGraphExec_t', 'graphExec'), ('hipStream_t', 'stream')]
     case HIP_API_ID_hipGraphUpload:
       break;
-// hipGraphicsGLRegisterBuffer[('hipGraphicsResource**', 'resource'), ('GLuint', 'buffer'), ('unsigned int', 'flags')]
+// hipGraphicsGLRegisterBuffer[('hipGraphicsResource**', 'resource'), ('GLuint', 'buffer'), ('unsigned int', 'gl_flags')]
     case HIP_API_ID_hipGraphicsGLRegisterBuffer:
       if (data->args.hipGraphicsGLRegisterBuffer.resource) data->args.hipGraphicsGLRegisterBuffer.resource__val = *(data->args.hipGraphicsGLRegisterBuffer.resource);
       break;
-// hipGraphicsGLRegisterImage[('hipGraphicsResource**', 'resource'), ('GLuint', 'image'), ('GLenum', 'target'), ('unsigned int', 'flags')]
+// hipGraphicsGLRegisterImage[('hipGraphicsResource**', 'resource'), ('GLuint', 'image'), ('GLenum', 'target'), ('unsigned int', 'gl_flags')]
     case HIP_API_ID_hipGraphicsGLRegisterImage:
       if (data->args.hipGraphicsGLRegisterImage.resource) data->args.hipGraphicsGLRegisterImage.resource__val = *(data->args.hipGraphicsGLRegisterImage.resource);
       break;
@@ -10125,7 +10125,7 @@ static inline const char* hipApiString(hip_api_id_t id, const hip_api_data_t* da
       if (data->args.hipGraphicsGLRegisterBuffer.resource == NULL) oss << "resource=NULL";
       else { oss << "resource="; roctracer::hip_support::detail::operator<<(oss, (void*)data->args.hipGraphicsGLRegisterBuffer.resource__val); }
       oss << ", buffer="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterBuffer.buffer);
-      oss << ", flags="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterBuffer.flags);
+      oss << ", gl_flags="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterBuffer.gl_flags);
       oss << ")";
     break;
     case HIP_API_ID_hipGraphicsGLRegisterImage:
@@ -10134,7 +10134,7 @@ static inline const char* hipApiString(hip_api_id_t id, const hip_api_data_t* da
       else { oss << "resource="; roctracer::hip_support::detail::operator<<(oss, (void*)data->args.hipGraphicsGLRegisterImage.resource__val); }
       oss << ", image="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterImage.image);
       oss << ", target="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterImage.target);
-      oss << ", flags="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterImage.flags);
+      oss << ", gl_flags="; roctracer::hip_support::detail::operator<<(oss, data->args.hipGraphicsGLRegisterImage.gl_flags);
       oss << ")";
     break;
     case HIP_API_ID_hipGraphicsMapResources:

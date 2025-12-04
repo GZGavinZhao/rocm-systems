@@ -81,26 +81,26 @@ hipError_t hipGLGetDevices(unsigned int* pHipDeviceCount, int* pHipDevices,
  *
  * @param [out] resource - Returns pointer of graphics resource.
  * @param [in] buffer - Buffer to be registered.
- * @param [in] flags - Register flags.
+ * @param [in] gl_flags - Register OpenGL flags.
  *
  * @returns #hipSuccess, #hipErrorInvalidValue, #hipErrorUnknown, #hipErrorInvalidResourceHandle
  *
  */
 hipError_t hipGraphicsGLRegisterBuffer(hipGraphicsResource** resource, GLuint buffer,
-                                       unsigned int flags);
+                                       unsigned int gl_flags);
 /**
  * @brief Register a GL Image for interop and returns the corresponding graphic resource.
  *
  * @param [out] resource - Returns pointer of graphics resource.
  * @param [in] image - Image to be registered.
  * @param [in] target - Valid target value Id.
- * @param [in] flags - Register flags.
+ * @param [in] gl_flags - Register OpenGL flags.
  *
  * @returns #hipSuccess, #hipErrorInvalidValue, #hipErrorUnknown, #hipErrorInvalidResourceHandle
  *
  */
 hipError_t hipGraphicsGLRegisterImage(hipGraphicsResource** resource, GLuint image, GLenum target,
-                                      unsigned int flags);
+                                      unsigned int gl_flags);
 /**
  * @}
  */
