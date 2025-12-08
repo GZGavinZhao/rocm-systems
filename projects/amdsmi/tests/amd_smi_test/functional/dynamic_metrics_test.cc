@@ -59,7 +59,7 @@ auto GetExpectedMetricVersionFlag(uint16_t major, uint16_t minor, bool is_partit
   } else {  // GPU metrics
     if (major == 1) {
       switch (minor) {
-        case 0: return Flag::kGpuMetricNone;
+        case 0: return Flag::kGpuMetricV10;
         case 1: return Flag::kGpuMetricV11;
         case 2: return Flag::kGpuMetricV12;
         case 3: return Flag::kGpuMetricV13;
