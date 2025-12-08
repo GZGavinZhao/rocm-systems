@@ -517,7 +517,7 @@ void
 perfetto_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
 {
 #if ROCPROFSYS_USE_ROCM > 0
-    std::cout << "perfetto handler called\n";
+
 #endif
 }
 
