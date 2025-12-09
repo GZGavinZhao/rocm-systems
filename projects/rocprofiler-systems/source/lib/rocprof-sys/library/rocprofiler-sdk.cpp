@@ -1750,11 +1750,10 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                     using counter_track = perfetto_counter_track<
                         rocprofiler_buffer_tracing_scratch_memory_record_t>;
 
-                    auto track_name =  JOIN("", "GPU Scratch Memory [",
-                                            device_id, "] (S) Alloc");
-
                     if(!counter_track::exists(device_id))
                     {
+                        auto track_name =  JOIN("", "GPU Scratch Memory [",
+                                            device_id, "] (S) Alloc");
                         counter_track::emplace(device_id, track_name, "bytes");
                     }
 
