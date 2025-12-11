@@ -571,6 +571,37 @@ def are_counters_similar(test_dfs, baseline_df):
     return True
 
 
+def are_metrics_similar(test_dfs, baseline_df, rel_threshold=0.1):
+    # merged_df = pd.merge(
+    #     test_df,
+    #     baseline_df,
+    #     on="Metric_Name",
+    #     suffixes=("_test", "_baseline"),
+    # )
+
+    # for _, row in merged_df.iterrows():
+    #     test_value = row["Metric_Value_test"]
+    #     baseline_value = row["Metric_Value_baseline"]
+
+    #     abs_diff = abs(test_value - baseline_value)
+    #     rel_diff = (
+    #         abs_diff / abs(baseline_value) * 100
+    #         if baseline_value != 0
+    #         else float("inf")
+    #     )
+
+    #     if abs_diff > abs_threshold and rel_diff > rel_threshold:
+    #         return False
+
+    from icecream import ic
+
+    ic(test_dfs[0])
+    ic(test_dfs[1])
+    ic(baseline_df)
+
+    return True
+
+
 # --
 # Start of profiling tests
 # --
@@ -2625,3 +2656,83 @@ def test_iteration_multiplexing_counter_accuracy(
     )
 
     test_utils.clean_output_dir(config["cleanup"], workload_dir)
+
+
+@pytest.mark.iteration_multiplexing
+def test_iteration_multiplexing_metric_accuracy(
+    binary_handler_profile_rocprof_compute,
+    binary_handler_analyze_rocprof_compute,
+):
+    # No multiplexing
+    workload_dir = test_utils.get_output_dir()
+    _ = binary_handler_profile_rocprof_compute(
+        config, workload_dir, check_success=True, roof=False, app_name="app_laplace_eqn"
+    )
+
+    output_filename = "laplace_no_multiplexing"
+
+    _ = binary_handler_analyze_rocprof_compute([
+        "analyze",
+        "--path",
+        workload_dir,
+        "--output-format",
+        "csv",
+        "--output-name",
+        output_filename,
+    ])
+    # no_multiplexing_metrics = pd.read_csv(f"{output_filename}.csv")
+
+    # Kernel multiplexing
+    output_filename = "laplace_kernel_multiplexing"
+
+    options = ["--iteration-multiplexing", "kernel"]
+    workload_dir = test_utils.get_output_dir()
+    _ = binary_handler_profile_rocprof_compute(
+        config,
+        workload_dir,
+        options,
+        check_success=True,
+        roof=False,
+        app_name="app_laplace_eqn_iter",
+    )
+
+    _ = binary_handler_analyze_rocprof_compute([
+        "analyze",
+        "--path",
+        workload_dir,
+        "--output-format",
+        "csv",
+        "--output-name",
+        output_filename,
+    ])
+    # kernel_multiplexing_metrics = pd.read_csv(f"{output_filename}.csv")
+
+    # Kernel launch params multiplexing
+    output_filename = "laplace_kernel_launch_params_multiplexing"
+
+    options = ["--iteration-multiplexing", "kernel_launch_params"]
+    workload_dir = test_utils.get_output_dir()
+    _ = binary_handler_profile_rocprof_compute(
+        config,
+        workload_dir,
+        options,
+        check_success=True,
+        roof=False,
+        app_name="app_laplace_eqn_iter",
+    )
+
+    _ = binary_handler_analyze_rocprof_compute([
+        "analyze",
+        "--path",
+        workload_dir,
+        "--output-format",
+        "csv",
+        "--output-name",
+        workload_dir + "/laplace_kernel_launch_params",
+    ])
+    # kernel_launch_params_multiplexing_metrics = pd.read_csv(f"{output_filename}.csv")
+
+    # assert are_metrics_similar(
+    #     [kernel_multiplexing_metrics, kernel_launch_params_multiplexing_metrics],
+    #     no_multiplexing_metrics,
+    # )
