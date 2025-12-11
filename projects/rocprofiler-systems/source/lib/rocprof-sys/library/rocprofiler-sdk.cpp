@@ -574,7 +574,12 @@ cache_scratch_memory(rocprofiler_buffer_tracing_scratch_memory_record_t* record,
         record->start_timestamp, record->end_timestamp, record->thread_id,
         record->agent_id.handle, record->queue_id.handle,
         static_cast<int32_t>(record->kind), static_cast<int32_t>(record->operation),
-        static_cast<int32_t>(record->flags), record->allocation_size,
+        static_cast<int32_t>(record->flags),
+#if(ROCPROFSYS_ROCM_VERSION >= 70002)
+        record->allocation_size,
+#else
+        0,
+#endif
         record->correlation_id.internal, get_parent_stack_id(record->correlation_id),
         stream_handle });
 }
@@ -1747,6 +1752,7 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
 
                 if(get_use_perfetto())
                 {
+#if(ROCPROFSYS_ROCM_VERSION >= 70002)
                     using counter_track = perfetto_counter_track<
                         rocprofiler_buffer_tracing_scratch_memory_record_t>;
 
@@ -1763,7 +1769,7 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                             counter_track::at(device_id, 0),
                             _beg_ns, record->allocation_size);
                     }
-
+#endif
                     auto add_perfetto_annotations = [&](::perfetto::EventContext ctx) {
                         if(config::get_perfetto_annotations())
                         {
