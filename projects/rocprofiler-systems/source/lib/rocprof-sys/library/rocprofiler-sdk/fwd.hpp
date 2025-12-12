@@ -178,13 +178,9 @@ client_data::get_contexts() const
 inline client_data::buffer_id_vec_t
 client_data::get_buffers() const
 {
-    return buffer_id_vec_t{
-        kernel_dispatch_buffer,
-        scratch_memory_buffer,
-        memory_copy_buffer,
-        memory_alloc_buffer,
-        counter_collection_buffer,
-    };
+    return buffer_id_vec_t{ kernel_dispatch_buffer, scratch_memory_buffer,
+                            memory_copy_buffer, memory_alloc_buffer,
+                            counter_collection_buffer };
 }
 
 inline const rocprofsys_agent_t*

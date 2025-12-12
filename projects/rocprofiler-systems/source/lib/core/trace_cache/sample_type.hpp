@@ -193,9 +193,9 @@ template <>
 inline void
 serialize(uint8_t* buffer, const scratch_memory_sample& item)
 {
-    utility::store_value(buffer, item.start_timestamp, item.end_timestamp,
-                         item.thread_id, item.agent_id_handle, item.queue_id_handle,
-                         item.kind, item.operation, item.flags, item.allocation_size,
+    utility::store_value(buffer, item.start_timestamp, item.end_timestamp, item.thread_id,
+                         item.agent_id_handle, item.queue_id_handle, item.kind,
+                         item.operation, item.flags, item.allocation_size,
                          item.correlation_id_internal, item.correlation_id_ancestor,
                          static_cast<uint64_t>(item.stream_handle));
 }
@@ -206,9 +206,9 @@ deserialize(uint8_t*& buffer)
 {
     scratch_memory_sample item;
     uint64_t              stream_handle;
-    utility::parse_value(buffer, item.start_timestamp, item.end_timestamp,
-                         item.thread_id, item.agent_id_handle, item.queue_id_handle,
-                         item.kind, item.operation, item.flags, item.allocation_size,
+    utility::parse_value(buffer, item.start_timestamp, item.end_timestamp, item.thread_id,
+                         item.agent_id_handle, item.queue_id_handle, item.kind,
+                         item.operation, item.flags, item.allocation_size,
                          item.correlation_id_internal, item.correlation_id_ancestor,
                          stream_handle);
     item.stream_handle = stream_handle;

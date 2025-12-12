@@ -567,7 +567,7 @@ cache_kernel_dispatch(rocprofiler_buffer_tracing_kernel_dispatch_record_t* recor
 
 void
 cache_scratch_memory(rocprofiler_buffer_tracing_scratch_memory_record_t* record,
-                     uint64_t stream_handle)
+                     uint64_t                                            stream_handle)
 {
     trace_cache::get_metadata_registry().add_stream(stream_handle);
     trace_cache::get_buffer_storage().store(trace_cache::scratch_memory_sample{
@@ -1711,8 +1711,8 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
 
                 bool _group_by_queue = _default_group_by_queue;
 
-                const auto* agent = tool_data->get_gpu_tool_agent(record->agent_id);
-                auto device_id = static_cast<uint32_t>(agent->device_id);
+                const auto* agent     = tool_data->get_gpu_tool_agent(record->agent_id);
+                auto        device_id = static_cast<uint32_t>(agent->device_id);
 
                 auto _corr_id = record->correlation_id.internal;
                 auto _beg_ns  = record->start_timestamp;
@@ -1758,16 +1758,16 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
 
                     if(!counter_track::exists(device_id))
                     {
-                        auto track_name =  JOIN("", "GPU Scratch Memory [",
-                                            device_id, "] (S) Alloc");
+                        auto track_name =
+                            JOIN("", "GPU Scratch Memory [", device_id, "] (S) Alloc");
                         counter_track::emplace(device_id, track_name, "bytes");
                     }
 
-                    if (record->operation == ROCPROFILER_SCRATCH_MEMORY_ALLOC)
+                    if(record->operation == ROCPROFILER_SCRATCH_MEMORY_ALLOC)
                     {
                         TRACE_COUNTER("rocm_scratch_memory",
-                            counter_track::at(device_id, 0),
-                            _beg_ns, record->allocation_size);
+                                      counter_track::at(device_id, 0), _beg_ns,
+                                      record->allocation_size);
                     }
 #endif
                     auto add_perfetto_annotations = [&](::perfetto::EventContext ctx) {
@@ -1784,8 +1784,8 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                     if(_group_by_queue)
                     {
                         auto track_name = [&]() {
-                            return JOIN("", "GPU Scratch Memory [",
-                                        device_id, "] (S) Events");
+                            return JOIN("", "GPU Scratch Memory [", device_id,
+                                        "] (S) Events");
                         };
                         const auto _track = tracing::get_perfetto_track(
                             category::rocm_scratch_memory{}, track_name);
@@ -1795,8 +1795,8 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
                                                ::perfetto::Flow::ProcessScoped(_corr_id),
                                                add_perfetto_annotations);
 
-                        tracing::pop_perfetto(category::rocm_scratch_memory{},
-                                              "", _track, _end_ns);
+                        tracing::pop_perfetto(category::rocm_scratch_memory{}, "", _track,
+                                              _end_ns);
                     }
                     else
                     {

@@ -108,7 +108,7 @@ parse_memory_operation_name(std::string_view memory_operation_name)
     }
 
     return std::make_pair(_type, _level);
-};
+}
 #endif
 }  // namespace
 
@@ -158,8 +158,8 @@ void
 rocpd_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
 {
 #if ROCPROFSYS_USE_ROCM > 0
-    auto& n_info         = node_info::get_instance();
-    auto  process        = m_metadata->get_process_info();
+    auto& n_info  = node_info::get_instance();
+    auto  process = m_metadata->get_process_info();
 
     auto _name = std::string{ m_metadata->get_buffer_name_info().at(
         static_cast<rocprofiler_buffer_tracing_kind_t>(_sms.kind),
@@ -177,7 +177,7 @@ rocpd_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
     auto stack_id        = _sms.correlation_id_internal;
     auto parent_stack_id = _sms.correlation_id_ancestor;
     auto correlation_id  = 0;
-    auto address_value = 0;
+    auto address_value   = 0;
 
     auto event_primary_key = m_data_processor->insert_event(
         category_primary_key, stack_id, parent_stack_id, correlation_id);
@@ -186,10 +186,11 @@ rocpd_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
 
     auto extdata_json_str = JOIN("", "{\"flags\": ", _sms.flags, "}");
 
-    m_data_processor->insert_memory_alloc(n_info.id, process.pid, thread_primary_key,
-        agent_primary_key, type.c_str(), level.c_str(), _sms.start_timestamp,
-        _sms.end_timestamp, address_value, _sms.allocation_size, _sms.queue_id_handle,
-        _sms.stream_handle, event_primary_key, extdata_json_str.c_str());
+    m_data_processor->insert_memory_alloc(
+        n_info.id, process.pid, thread_primary_key, agent_primary_key, type.c_str(),
+        level.c_str(), _sms.start_timestamp, _sms.end_timestamp, address_value,
+        _sms.allocation_size, _sms.queue_id_handle, _sms.stream_handle, event_primary_key,
+        extdata_json_str.c_str());
 #endif
 }
 
