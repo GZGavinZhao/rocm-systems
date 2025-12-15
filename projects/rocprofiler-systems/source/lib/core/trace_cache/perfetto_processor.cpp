@@ -517,7 +517,64 @@ void
 perfetto_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
 {
 #if ROCPROFSYS_USE_ROCM > 0
+    auto        _corr_id         = _sms.correlation_id_internal;
+    auto        _stream_id       = _sms.stream_handle;
+    auto        _queue_id_handle = _sms.queue_id_handle;
+    auto        _beg_ts          = _sms.start_timestamp;
+    auto        _end_ts          = _sms.end_timestamp;
+    const auto& _thrd_id         = thread_info::get(_sms.thread_id, SystemTID);
 
+    auto _agent_logical_node_id =
+        m_agent_manager.get_agent_by_handle(_sms.agent_id_handle).logical_node_id;
+    auto _name = std::string{ m_metadata.get_buffer_name_info().at(
+        static_cast<rocprofiler_buffer_tracing_kind_t>(_sms.kind),
+        static_cast<rocprofiler_tracing_operation_t>(_sms.operation)) };
+
+#if(ROCPROFSYS_ROCM_VERSION >= 70002)
+    using counter_track =
+        perfetto_counter_track<rocprofiler_buffer_tracing_scratch_memory_record_t>;
+
+    if(!counter_track::exists(_agent_logical_node_id))
+    {
+        auto _track_desc_alloc =
+            JOIN("", "GPU Scratch Memory alloc [", _agent_logical_node_id, "] Thread ",
+                 _thrd_id->index_data->sequent_value);
+        counter_track::emplace(_agent_logical_node_id, _track_desc_alloc, "bytes");
+    }
+
+    if(_sms.operation == ROCPROFILER_SCRATCH_MEMORY_ALLOC)
+    {
+        TRACE_COUNTER("rocm_scratch_memory", counter_track::at(_agent_logical_node_id, 0),
+                      _beg_ts, _sms.allocation_size);
+    }
+#endif
+
+    auto _track_desc_events = [&]() {
+        return JOIN("", "GPU Scratch Memory events [", _agent_logical_node_id,
+                    "] Thread ", _thrd_id->index_data->sequent_value);
+    };
+
+    const auto _track =
+        tracing::get_perfetto_track(category::rocm_scratch_memory{}, _track_desc_events);
+
+    auto add_perfetto_annotations = [&](::perfetto::EventContext ctx) {
+        if(!m_use_annotations) return;
+
+        annotate_perfetto(ctx, { { "begin_ns", _beg_ts },
+                                 { "end_ns", _end_ts },
+                                 { "corr_id", _corr_id },
+                                 { "stream_id", _stream_id },
+                                 { "queue", _queue_id_handle },
+                                 { "allocation_size", _sms.allocation_size },
+                                 { "agent_id", _agent_logical_node_id },
+                                 { "operation", _name },
+                                 { "flags", _sms.flags } });
+    };
+
+    tracing::push_perfetto(category::rocm_scratch_memory{}, _name.c_str(), _track,
+                           _beg_ts, ::perfetto::Flow::ProcessScoped(_corr_id),
+                           add_perfetto_annotations);
+    tracing::pop_perfetto(category::rocm_scratch_memory{}, "", _track, _end_ts);
 #endif
 }
 
