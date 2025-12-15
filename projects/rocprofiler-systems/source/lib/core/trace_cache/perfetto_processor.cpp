@@ -518,11 +518,11 @@ perfetto_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
 {
 #if ROCPROFSYS_USE_ROCM > 0
     auto        _corr_id         = _sms.correlation_id_internal;
+    const auto& _thrd_id         = _sms.thread_id;
     auto        _stream_id       = _sms.stream_handle;
     auto        _queue_id_handle = _sms.queue_id_handle;
     auto        _beg_ts          = _sms.start_timestamp;
     auto        _end_ts          = _sms.end_timestamp;
-    const auto& _thrd_id         = thread_info::get(_sms.thread_id, SystemTID);
 
     auto _agent_logical_node_id =
         m_agent_manager.get_agent_by_handle(_sms.agent_id_handle).logical_node_id;
@@ -530,15 +530,14 @@ perfetto_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
         static_cast<rocprofiler_buffer_tracing_kind_t>(_sms.kind),
         static_cast<rocprofiler_tracing_operation_t>(_sms.operation)) };
 
-#if(ROCPROFSYS_ROCM_VERSION >= 70002)
+#    if ROCPROFSYS_ROCM_VERSION >= 70002
     using counter_track =
         perfetto_counter_track<rocprofiler_buffer_tracing_scratch_memory_record_t>;
 
     if(!counter_track::exists(_agent_logical_node_id))
     {
-        auto _track_desc_alloc =
-            JOIN("", "GPU Scratch Memory alloc [", _agent_logical_node_id, "] Thread ",
-                 _thrd_id->index_data->sequent_value);
+        auto _track_desc_alloc = JOIN("", "GPU Scratch Memory alloc [",
+                                      _agent_logical_node_id, "] Thread ", _thrd_id);
         counter_track::emplace(_agent_logical_node_id, _track_desc_alloc, "bytes");
     }
 
@@ -547,11 +546,11 @@ perfetto_processor_t::handle([[maybe_unused]] const scratch_memory_sample& _sms)
         TRACE_COUNTER("rocm_scratch_memory", counter_track::at(_agent_logical_node_id, 0),
                       _beg_ts, _sms.allocation_size);
     }
-#endif
+#    endif
 
     auto _track_desc_events = [&]() {
         return JOIN("", "GPU Scratch Memory events [", _agent_logical_node_id,
-                    "] Thread ", _thrd_id->index_data->sequent_value);
+                    "] Thread ", _thrd_id);
     };
 
     const auto _track =
