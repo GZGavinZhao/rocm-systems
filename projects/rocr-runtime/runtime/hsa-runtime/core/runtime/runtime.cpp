@@ -2317,7 +2317,8 @@ void Runtime::PrintMemoryMapNear(void* ptr) {
 
 Runtime::AsyncEventsInfo::AsyncEventsInfo(bool exceptions_)
   : monitor_exceptions(exceptions_), events(), new_events(), control(this) {
-
+  // Add wake signal to events BEFORE starting thread so the thread has
+  // a valid signal to wait on when it begins execution
   events.PushBack(control.wake, HSA_SIGNAL_CONDITION_NE, 0, NULL, NULL);
   control.Start();
 }

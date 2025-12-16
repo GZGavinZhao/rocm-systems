@@ -692,6 +692,8 @@ class Runtime {
     bool monitor_exceptions;
     AsyncEvents events;
     ConcurrentAsyncEvents new_events;
+    // control must be declared last so that events is initialized before the
+    // thread starts accessing it in AsyncEventsControl constructor
     AsyncEventsControl control;
   };
 
