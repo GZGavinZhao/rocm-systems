@@ -214,12 +214,15 @@ hsa_status_t SetPoolsTypical(BaseRocR* test) {
   return HSA_STATUS_SUCCESS;
 }
 
-// Enable interrupts if necessary, and call hsa_init()
+// Configure HSA interrupt mode based on test settings , and call hsa_init()
 hsa_status_t InitAndSetupHSA(BaseRocR* test) {
   hsa_status_t err;
 
   if (test->enable_interrupt()) {
     SetEnv("HSA_ENABLE_INTERRUPT", "1");
+  }
+  else{
+    SetEnv("HSA_ENABLE_INTERRUPT", "0");
   }
 
   err = hsa_init();
