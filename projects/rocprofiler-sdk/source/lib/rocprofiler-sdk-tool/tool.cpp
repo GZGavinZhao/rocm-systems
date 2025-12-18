@@ -1870,7 +1870,6 @@ tool_attach(rocprofiler_client_detach_t /*detach_func*/,
             void* /*tool_data*/)
 {
     // Reset static state to prevent SIGSEGV on attach-twice scenarios
-    tool::reset_uuid_guid_state();
     common::clear_string_entries();
 
     // save the existing config for comparison
@@ -2847,7 +2846,6 @@ tool_detach(void* /*tool_data*/)
     generate_output(cleanup_mode::reset);
 
     // Reset static state after cleanup to prepare for potential re-attach
-    tool::reset_uuid_guid_state();
     common::clear_string_entries();
 }
 

@@ -446,14 +446,6 @@ get_track_id_impl(sqlite3*         conn,
 #define get_track_id(...) get_track_id_impl(__VA_ARGS__, __LINE__)
 }  // namespace
 
-// Reset UUID/GUID state for attach/detach cycles
-void
-reset_uuid_guid_state()
-{
-    get_guid().clear();
-    get_uuid().clear();
-}
-
 size_t
 track_data::hash() const
 {
@@ -1487,6 +1479,10 @@ write_rocpd(
     }
 
     SQLITE3_CHECK(sqlite3_close_v2(conn));
+
+    // Clear UUID/GUID state at end of write to prepare for potential re-attach
+    get_guid().clear();
+    get_uuid().clear();
 }
 }  // namespace tool
 }  // namespace rocprofiler
