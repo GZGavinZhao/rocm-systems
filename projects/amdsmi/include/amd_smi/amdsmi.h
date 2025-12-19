@@ -7265,14 +7265,14 @@ amdsmi_status_t amdsmi_set_cpu_pcie_link_rate(amdsmi_processor_handle processor_
  *
  *  @param[in]  processor_handle Cpu socket which to query
  *
- *  @param[in]  max_pstate - maximum pstate value to be set
- *
  *  @param[in]  min_pstate - minimum pstate value to be set
+ *
+ *  @param[in]  max_pstate - maximum pstate value to be set
  *
  *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
  */
 amdsmi_status_t amdsmi_set_cpu_df_pstate_range(amdsmi_processor_handle processor_handle,
-                                               uint8_t max_pstate, uint8_t min_pstate);
+                                               uint8_t min_pstate, uint8_t max_pstate);
 
 /** @} End tagPstateSelect */
 
@@ -7478,6 +7478,457 @@ amdsmi_status_t amdsmi_get_cpu_cores_per_socket(uint32_t sock_count, amdsmi_sock
 amdsmi_status_t amdsmi_get_cpu_socket_count(uint32_t *sock_count);
 
 /** @} End tagCPUAuxillary */
+
+/**
+ *  @brief Set the CPU Rail Isofrequency Policy
+ *
+ *  This API configures the frequency policy for CPU power rails.
+ *  - If a socket-wide limit (e.g., PPT) is setting the core clock frequency, this setting has no effect.
+ *  - For other limiters specific to CPU power rails (e.g., TDC),
+ *  this policy enables or disables independent core clocks per rail (VDDCR_CPU0 or VDDCR_CPU1).
+ *
+ *  Policy values:
+ *  - 0: Disable independent control (all cores on both rails have the same frequency limit)
+ *  - 1: Enable independent control (each rail has an independent frequency limit)
+ *
+ *  @ingroup tagCpuISOFreqPolicy
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]  processor_handle Cpu socket which to query
+ *
+ *  @param[in] input   Input policy value indicating the isofrequency setting:
+ *                     - 0: Enable independent control - each rail has its own independent frequency limit.
+ *                     - 1: Disable independent control - all cores on both rails share the same frequency limit.
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_cpu_rail_isofreq_policy(amdsmi_processor_handle processor_handle,
+                                                   uint8_t input);
+
+/**
+ *  @brief Get the CPU Rail Isofrequency Policy.
+ *
+ *  This API retrieves the current frequency policy configuration for CPU power rails.
+ *  - If a socket-wide limit (e.g., PPT) is setting the core clock frequency, the effective policy may be overridden.
+ *  - For other limiters specific to CPU power rails (e.g., TDC),
+ *    this policy indicates whether independent core clocks per rail (VDDCR_CPU0 or VDDCR_CPU1) are enabled or disabled.
+ *
+ *  Cpu rail iso policy values returned:
+ *  - 0: Independent control disabled (all cores on both rails have the same frequency limit)
+ *  - 1: Independent control enabled (each rail has an independent frequency limit)
+ *
+ *  @ingroup tagCpuISOFreqPolicy
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle Cpu socket which to query
+ *
+ *  @param[in,out]  cpurailiso to receive the current policy state
+ *
+ *  @return ::amdsmi_status_t
+ *          ::AMDSMI_STATUS_SUCCESS on success, non-zero on failure
+ */
+amdsmi_status_t amdsmi_get_cpu_rail_isofreq_policy(amdsmi_processor_handle processor_handle,
+                                                   uint8_t *cpurailiso);
+
+/** @} End tagCpuISOFreqPolicy */
+
+/**
+ *  @brief Set the DFCState enabling control.
+ *
+ *  DFCState is a low power state used for I/O Die (IOD).
+ *
+ *  Note:
+ *  - This feature cannot be enabled unless it was enabled by the BIOS during POST.
+ *  - Use this API to enable or disable DFCState control.
+ *
+ *  DFCState control values for setting:
+ *  - 0: Disable DFC control
+ *  - 1: Enable DFC control
+ *
+ *  @ingroup tagDFCEnableControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Cpu socket handle to query
+ *
+ *  @param[in] dfc_ctrl        indicating whether to enable (1) or disable (0) DFC control
+ *
+ *  @return ::amdsmi_status_t
+ *          ::AMDSMI_STATUS_SUCCESS on success, non-zero on failure
+ */
+amdsmi_status_t amdsmi_set_dfc_ctrl(amdsmi_processor_handle processor_handle, bool dfc_ctrl);
+
+/**
+ *  @brief Get the current DFCState enabling control status.
+ *
+ *  DFCState is a low power state used for I/O Die (IOD).
+ *
+ *  Note:
+ *  - This feature can only be enabled if it was enabled by the BIOS during POST.
+ *  - This API retrieves whether DFC control is currently enabled or disabled.
+ *
+ *  Returned DFCState control values:
+ *  - 0: DFC control is disabled
+ *  - 1: DFC control is enabled
+ *
+ *  @ingroup tagDFCEnableControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle Cpu socket handle to query
+ *
+ *  @param[in,out]  dfc_ctrl to receive the current DFCState control status
+ *
+ *  @return ::amdsmi_status_t
+ *          ::AMDSMI_STATUS_SUCCESS on success, non-zero on failure
+ */
+amdsmi_status_t amdsmi_get_dfc_ctrl(amdsmi_processor_handle processor_handle, uint8_t *dfc_ctrl);
+
+/** @} End tagDFCEnableControl */
+
+/**
+ *  @brief Set the Max and Min XGMI PState
+ *
+ *  Max value must be <= Min value
+ *  XGMI P-States can be set through APML or HSMP; the last value is enforced.
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Cpu socket which to query
+ *
+ *  @param[in] min_pstate Minimum XGMI P-State value
+ *
+ *  @param[in]  max_pstate Maximum XGMI P-State value
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_cpu_xgmi_pstate_range(amdsmi_processor_handle processor_handle,
+                                                uint8_t min_pstate, uint8_t max_pstate);
+
+/** @} End tagPstateSelect */
+
+/**
+ *  @brief Get the PC6 enable state.
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in,out] enabled Pointer to store the PC6 enable state
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_get_pc6_enable(amdsmi_processor_handle processor_handle,
+                                       uint8_t *enabled);
+
+/**
+ *  @brief Set the PC6 enable state.
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in] enable PC6 enable state (0=disable, 1=enable)
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_pc6_enable(amdsmi_processor_handle processor_handle,
+                                       uint8_t enable);
+
+/**
+ *  @brief Get the CC6 enable state.
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in,out] enabled Pointer to store the CC6 enable state
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_get_cc6_enable(amdsmi_processor_handle processor_handle,
+                                       uint8_t *enabled);
+
+/**
+ *  @brief Set the CC6 enable state.
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in] enable CC6 enable state (0=disable, 1=enable)
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_cc6_enable(amdsmi_processor_handle processor_handle,
+                                       uint8_t enable);
+
+/**
+ *  @brief Read DIMM sideband register data
+ *
+ *  @details This function reads data from the specified DIMM sideband register.
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in] dimm_addr DIMM address
+ *
+ *  @param[in] lid Link/Lane ID
+ *
+ *  @param[in] reg_offset Register offset
+ *
+ *  @param[in] reg_space Register space
+ *
+ *  @param[out] data Pointer to store the read data
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS is returned upon successful call
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_dimm_sb_reg_read(amdsmi_processor_handle processor_handle,
+                                        uint64_t dimm_addr,
+                                        uint64_t lid,
+                                        uint64_t reg_offset,
+                                        uint64_t reg_space,
+                                        uint32_t *data);
+
+/**
+ *  @brief Write data to DIMM sideband register
+ *
+ *  @details This function writes data to the specified DIMM sideband register.
+ *
+ *  @param[in] processor_handle Processor handle
+ *
+ *  @param[in] dimm_addr DIMM address
+ *
+ *  @param[in] lid Link/Lane ID
+ *
+ *  @param[in] reg_offset Register offset
+ *
+ *  @param[in] reg_space Register space
+ *
+ *  @param[in] write_data Data to write to the register
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS is returned upon successful call
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_dimm_sb_reg_write(amdsmi_processor_handle processor_handle,
+                                          uint64_t dimm_addr,
+                                          uint64_t lid,
+                                          uint64_t reg_offset,
+                                          uint64_t reg_space,
+                                          uint64_t write_data);
+/**
+ *  @brief Read CCD (Core Complex Die) power consumption
+ *
+ *  @details This function reads the power consumption of a specific CCD
+ *           within a CPU socket using the ESMI (Embedded System Management Interface).
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle    CPU socket handle to query
+ *  @param[in]      ccd_id             CCD identifier (typically 0-7)
+ *  @param[out]     power              Pointer to store power consumption in milliwatts
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS           Call was successful
+ *  @retval ::AMDSMI_STATUS_INVAL            Invalid processor_handle, power pointer, or ccd_id out of range
+ *  @retval ::AMDSMI_STATUS_NOT_SUPPORTED    ESMI library not enabled or CCD power monitoring not available
+ *  @retval ::AMDSMI_STATUS_API_FAILED       ESMI API call failed
+ */
+amdsmi_status_t amdsmi_get_ccd_power(amdsmi_processor_handle processor_handle,
+                                     uint32_t ccd_id,
+                                     uint32_t *power);
+
+/**
+ *  @brief Read thermal delta (TDELTA) behavior
+ *
+ *  @details This function reads the thermal solution behavior value
+ *           from the CPU socket using the ESMI (Embedded System Management Interface).
+ *           TDELTA indicates thermal solution behavior characteristics.
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle    CPU socket handle to query
+ *  @param[out]     tdelta             Pointer to store thermal delta value
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS           Call was successful
+ *  @retval ::AMDSMI_STATUS_INVAL            Invalid processor_handle or tdelta pointer
+ *  @retval ::AMDSMI_STATUS_NOT_SUPPORTED    ESMI library not enabled or TDELTA not available
+ *  @retval ::AMDSMI_STATUS_API_FAILED       ESMI API call failed
+ */
+amdsmi_status_t amdsmi_read_tdelta(amdsmi_processor_handle processor_handle,
+                                   uint8_t *tdelta);
+/**
+ * @brief SVI3 VR controller temperature information.
+ *
+ * @cond @tag{cpu_bm} @endcond
+ */
+typedef struct {
+    uint32_t rail_selection;    //!< SVI3 rail selection (0 or 1)
+    uint32_t rail_index;        //!< SVI3 rail index (0-7)
+    uint32_t temperature;       //!< Temperature value in millidegree Celsius
+} amdsmi_svi3_vr_controller_temp_t;
+
+/**
+ *  @brief Get SVI3 voltage regulator controller temperature
+ *
+ *  @details This function retrieves the temperature of a specific SVI3 voltage regulator
+ *           controller using the ESMI (Embedded System Management Interface).
+ *           SVI3 is used to monitor and control voltage regulators in the system.
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle    CPU socket handle to query
+ *  @param[in,out]  vr_temp_info       Pointer to SVI3 VR controller temperature structure.
+ *                                     Input: rail_selection and rail_index must be set
+ *                                     Output: temperature field will be populated
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS           Call was successful
+ *  @retval ::AMDSMI_STATUS_INVAL            Invalid processor_handle or vr_temp_info pointer
+ *  @retval ::AMDSMI_STATUS_NOT_SUPPORTED    ESMI library not enabled or SVI3 VR monitoring not available
+ *  @retval ::AMDSMI_STATUS_API_FAILED       ESMI API call failed
+ */
+amdsmi_status_t amdsmi_get_svi3_vr_controller_temp(amdsmi_processor_handle processor_handle,
+                                                   amdsmi_svi3_vr_controller_temp_t *vr_temp_info);
+
+/**
+ *  @brief Set the SDPS limit for a given processor socket.
+ *
+ *  @details This function will set the SDPS (Software Defined Power Scaling) limit control.
+ *  The limit is specified in milliwatts.
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle for which to set the limit
+ *  @param[in] sdps_limit SDPS limit value in milliwatts
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS           Call was successful
+ *  @retval ::AMDSMI_STATUS_INVAL            Invalid processor_handle
+ *  @retval ::AMDSMI_STATUS_NOT_SUPPORTED    ESMI library not enabled or SDPS not available
+ *  @retval ::AMDSMI_STATUS_API_FAILED       ESMI API call failed
+ */
+amdsmi_status_t amdsmi_set_cpu_socket_sdps_limit(amdsmi_processor_handle processor_handle,
+                                                  uint32_t sdps_limit);
+
+/**
+ *  @brief Get the current SDPS limit for a given processor socket.
+ *
+ *  @details This function will retrieve the current SDPS (Software Defined Power Scaling) limit control.
+ *  The limit is returned in milliwatts.
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Processor handle for which to query the limit
+ *  @param[out] sdps_limit Pointer to receive the current SDPS limit value in milliwatts
+ *
+ *  @retval ::AMDSMI_STATUS_SUCCESS           Call was successful
+ *  @retval ::AMDSMI_STATUS_INVAL            Invalid processor_handle or sdps_limit pointer
+ *  @retval ::AMDSMI_STATUS_NOT_SUPPORTED    ESMI library not enabled or SDPS not available
+ *  @retval ::AMDSMI_STATUS_API_FAILED       ESMI API call failed
+ */
+amdsmi_status_t amdsmi_get_cpu_socket_sdps_limit(amdsmi_processor_handle processor_handle,
+                                                  uint32_t *sdps_limit);
+
+/**
+ *  @brief Get the CPU core floor limit frequency.
+ *
+ *  @details This function returns the floor frequency limit for the specified CPU core.
+ *
+ *  @ingroup tagPerfBoostControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle CPU core which to query
+ *
+ *  @param[in,out]  pfloorlimit - Input buffer to fill the floor limit frequency in MHz
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_get_cpu_core_floorlimit(amdsmi_processor_handle processor_handle,
+                                               uint32_t *pfloorlimit);
+
+/**
+ *  @brief Get the CPU core effective floor limit frequency.
+ *
+ *  @details This function returns the effective floor frequency limit for the specified CPU core.
+ *
+ *  @ingroup tagPerfBoostControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in]      processor_handle CPU core which to query
+ *
+ *  @param[in,out]  pefffloorlimit - Input buffer to fill the effective floor limit frequency in MHz
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_get_cpu_core_efffloorlimit(amdsmi_processor_handle processor_handle,
+                                                  uint32_t *pefffloorlimit);
+
+/**
+ *  @brief Set the CPU core floor limit frequency.
+ *
+ *  @details This function sets the floor frequency limit for the specified CPU core.
+ *
+ *  @ingroup tagPerfBoostControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle CPU core which to set
+ *
+ *  @param[in] floorlimit - floor limit frequency value to be set in MHz
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_cpu_core_floorlimit(amdsmi_processor_handle processor_handle,
+						uint32_t floorlimit);
+
+/**
+ *  @brief Set the CPU socket floor limit frequency.
+ *
+ *  @details This function sets the floor frequency limit for the specified CPU socket.
+ *
+ *  @ingroup tagPerfBoostControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle CPU socket which to set
+ *
+ *  @param[in] floorlimit - floor limit frequency value to be set in MHz
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_set_cpu_floorlimit(amdsmi_processor_handle processor_handle,
+                                          uint32_t floorlimit);
+
+/**
+ *  @brief Get the Max and Min XGMI PState
+ *
+ *  @ingroup tagXgmiPstateControl
+ *
+ *  @platform{cpu_bm}
+ *
+ *  @param[in] processor_handle Cpu socket which to query
+ *
+ *  @param[out] min_pstate Pointer to store minimum XGMI P-State value
+ *
+ *  @param[out] max_pstate Pointer to store maximum XGMI P-State value
+ *
+ *  @return ::amdsmi_status_t | ::AMDSMI_STATUS_SUCCESS on success, non-zero on fail
+ */
+amdsmi_status_t amdsmi_get_cpu_xgmi_pstate_range(amdsmi_processor_handle processor_handle,
+                                                uint8_t *min_pstate, uint8_t *max_pstate);
 
 #endif
 
