@@ -575,7 +575,7 @@ cache_scratch_memory(rocprofiler_buffer_tracing_scratch_memory_record_t* record,
         record->agent_id.handle, record->queue_id.handle,
         static_cast<int32_t>(record->kind), static_cast<int32_t>(record->operation),
         static_cast<int32_t>(record->flags),
-#if(ROCPROFSYS_ROCM_VERSION >= 70002)
+#if(ROCPROFSYS_USE_ROCM > 0 && ROCPROFSYS_ROCM_VERSION >= 70002)
         record->allocation_size,
 #else
         0,
@@ -1752,7 +1752,7 @@ tool_tracing_buffered(rocprofiler_context_id_t /*context*/,
 
                 if(get_use_perfetto())
                 {
-#if(ROCPROFSYS_ROCM_VERSION >= 70002)
+#if(ROCPROFSYS_USE_ROCM > 0 && ROCPROFSYS_ROCM_VERSION >= 70002)
                     using counter_track = perfetto_counter_track<
                         rocprofiler_buffer_tracing_scratch_memory_record_t>;
 
