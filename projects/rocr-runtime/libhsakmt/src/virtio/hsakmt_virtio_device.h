@@ -154,6 +154,8 @@ struct vhsakmt_bo {
     bool imported : 1;
     int refcount;
   } amdgpu_bo;
+
+  void* user_data;
 };
 
 /*hsakmt_virtio_memory.c*/
