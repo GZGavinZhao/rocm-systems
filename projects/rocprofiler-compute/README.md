@@ -66,24 +66,39 @@ For manual testing, you can find the executable at `install/bin/rocprof-compute`
 
 ## Standalone binary
 
+### Create standalone binary using docker container
+
+This method uses the cmake target.
+
 To create a standalone binary, run the following commands:
 * `cd docker`
 * `docker compose -f docker-compose.standalone.yml build`
 * `docker compose -f docker-compose.standalone.yml up --force-recreate -d && docker attach docker-standalone-1`
 
+### Create standalobe binary using cmake target
+
+To create a standalone binary, run the following commands:
+* `pip install -r requirements.txt`
+* `cmake -B build -S .`
+* `cmake --build build --target standalonebinary`
+
+### Things to note about standalone binary
+
 You should find the rocprof-compute.bin standalone binary inside the `build` folder in the root directory of the project.
 
 To build the binary we follow these steps:
-* Use RHEL 8.10 docker image as the base image
-* Install python3.9
-* Install runtime dependencies
+* Use RHEL 8.10 docker image as the base image (only in docker method)
+* Install python3.9 (only in docker method)
+* Install runtime dependencies (only in docker method)
 * Install dependencies for building standalone binary
-* Call the make target which uses Nuitka to build the standalone binary
+* Call the standalonebinary cmake target which uses Nuitka to build the standalone binary
 
-NOTE: Since RHEL 8 ships with glibc version 2.28, this standalone binary can only be run on environment with glibc version greater than 2.28.
+Since RHEL 8 ships with glibc version 2.28, this standalone binary can only be run on environment with glibc version greater than 2.28.
 glibc version can be checked using `ldd --version` command.
 
-NOTE: libnss3.so shared library is required when using --roof-only option which generates roofline data in PDF format
+If not using docker then the minimum glibc version is determined by the OS where cmake is run.
+
+libnss3.so shared library is required to generate roofline data in PDF format.
 
 To test the standalone binary provide the `--call-binary` option to pytest.
 
