@@ -31,7 +31,7 @@
 #include <thread>
 #include <unistd.h>
 
-#include <logger/debug.hpp>
+#include "logger/debug.hpp"
 
 namespace rocprofsys
 {

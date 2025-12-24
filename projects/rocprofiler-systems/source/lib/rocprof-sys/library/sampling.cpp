@@ -73,7 +73,7 @@
 #include <timemory/utility/types.hpp>
 #include <timemory/variadic.hpp>
 
-#include <logger/debug.hpp>
+#include "logger/debug.hpp"
 #include <nlohmann/json.hpp>
 
 #include <array>
@@ -937,9 +937,9 @@ configure(bool _setup, int64_t _tid)
                 auto _overflow_event =
                     get_setting_value<std::string>("ROCPROFSYS_SAMPLING_OVERFLOW_EVENT")
                         .value_or("perf::PERF_COUNT_HW_CACHE_REFERENCES");
-                LOG_DEBUG("[SIG{}] Sampler for thread {} will be triggered every {:.1f} "
-                          "{} events...",
-                          itr, _tid, _freq, _overflow_event);
+                LOG_INFO("[SIG{}] Sampler for thread {} will be triggered every {:.1f} "
+                         "{} events...",
+                         itr, _tid, _freq, _overflow_event);
             }
             else
             {
@@ -949,7 +949,7 @@ configure(bool _setup, int64_t _tid)
                     dynamic_cast<const timer*>(_sampler->get_trigger(itr));
                 if(_timer)
                 {
-                    LOG_DEBUG(
+                    LOG_INFO(
                         "[SIG{}] Sampler for thread {} will be triggered {:.1f}x per "
                         "second of {}-time (every {:.3e} milliseconds)...",
                         itr, _tid, _timer->get_frequency(units::sec), _type,
