@@ -2712,7 +2712,6 @@ def test_iteration_multiplexing_stochastic_counter_accuracy(
 
     test_utils.clean_output_dir(config["cleanup"], workload_dir)
 
-@pytest.mark.torch_ops
 def test_torch_operators_profile(binary_handler_profile_rocprof_compute):
     """
     Test profiling a PyTorch application with --torch-operators option.
